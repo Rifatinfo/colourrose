@@ -19,6 +19,7 @@ import type {
 import { SupportHeader } from "./SupportHeader";
 import { StatCards } from "./StatCards";
 import { WindeeChats } from "./WindeeChats";
+import { WindeeKnowledge } from "./WindeeKnowledge";
 import { ChannelRail, type RailSelection } from "./ChannelRail";
 import { ConversationList } from "./ConversationList";
 import { ConversationView } from "./ConversationView";
@@ -51,7 +52,7 @@ export function SupportInbox() {
    * mixing them into the working list would put unanswerable rows next to real
    * queue work.
    */
-  const [view, setView] = useState<"inbox" | "windee">("inbox");
+  const [view, setView] = useState<"inbox" | "windee" | "knowledge">("inbox");
   const [typing, setTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
@@ -376,6 +377,7 @@ export function SupportInbox() {
           [
             ["inbox", "Inbox"],
             ["windee", "Windee chats"],
+            ["knowledge", "Windee knowledge"],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -406,7 +408,9 @@ export function SupportInbox() {
         have room for it, and keep it squeezed on the ones that don't.
       */}
       <div className="@container">
-        {view === "windee" ? (
+        {view === "knowledge" ? (
+          <WindeeKnowledge />
+        ) : view === "windee" ? (
           <WindeeChats
             onOpenTicket={(id) => {
               setView("inbox");

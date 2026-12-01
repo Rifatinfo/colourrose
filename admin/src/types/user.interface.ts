@@ -16,7 +16,13 @@ export interface UserInfo {
     customer?: ICustomer;
     shopManager?: IShopManager;
     mediaManager?: IMediaManager;
-    
+    /** From the Role assigned on Roles & Permissions; null for customers. */
+    access?: {
+        fullAccess: boolean;
+        roleName: string | null;
+        permissions: Record<string, string[]>;
+    } | null;
+
     createdAt: string;
     updatedAt: string;
 }

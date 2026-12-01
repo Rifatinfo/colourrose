@@ -150,6 +150,25 @@
   *::-webkit-scrollbar-corner {
     background: transparent;
   }
+
+  /* Scrollbar that only shows while the area is being scrolled.
+     The element gets `data-scrolling` from its scroll handler (see
+     AppSidebar's useScrollReveal) and loses it shortly after scrolling stops.
+     Same width either way, only the colour changes, so nothing shifts.
+     Unlayered on purpose: the `*` rule above is unlayered too, and an
+     unlayered rule always beats a Tailwind utility, whatever the specificity. */
+  .scrollbar-on-scroll {
+    scrollbar-color: transparent transparent;
+  }
+  .scrollbar-on-scroll[data-scrolling] {
+    scrollbar-color: #d4d4d4 transparent;
+  }
+  .scrollbar-on-scroll::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+  .scrollbar-on-scroll[data-scrolling]::-webkit-scrollbar-thumb {
+    background-color: #d4d4d4;
+  }
 }
 
 body {

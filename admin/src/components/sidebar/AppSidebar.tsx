@@ -24,12 +24,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import Link from "next/link";
 import Image from "next/image";
 import { PanelLeftIcon } from "lucide-react";
-import { filterNavByRole } from "@/utiles/filterNav";
+import { filterNavForUser } from "@/lib/access";
+import type { UserInfo } from "@/types/user.interface";
 import { NavBottom } from "./NavBottom";
 import { useAuth } from "@/hooks/use-auth";
 import { logout } from "@/services/auth/logoutUser";
 import { getUserAvatar } from "@/utiles/user-utils";
 import { useContentCounts } from "@/services/blog/contentCounts";
+import { useCallback, useEffect, useRef } from "react";
 
 /**
  * Collapses to the icon bar and back. Ctrl/⌘+B does the same, and so does a
@@ -79,10 +81,34 @@ export function AppSidebar() {
 
   return (
     <SidebarShell
-      user={{ name: user.name, email: user.email, role: user.role as UserRole, avatar: getUserAvatar(user) }}
+      user={{ name: user.name, email: user.email, role: user.role as UserRole, avatar: getUserAvatar(user), access: user.access }}
       contentCounts={contentCounts}
     />
   );
+}
+
+/** How long the scrollbar stays visible after the last scroll event. */
+const SCROLLBAR_HIDE_MS = 900;
+
+/**
+ * Shows the sidebar's scrollbar only while it is being scrolled.
+ *
+ * Sets `data-scrolling` on the scrolled element and clears it a moment after
+ * scrolling stops; `.scrollbar-on-scroll` in globals.css colours the bar from
+ * that. Written straight to the element rather than through state, so
+ * scrolling never re-renders the sidebar.
+ */
+function useScrollReveal() {
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  return useCallback((event: React.UIEvent<HTMLElement>) => {
+    const el = event.currentTarget;
+    el.setAttribute("data-scrolling", "");
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => el.removeAttribute("data-scrolling"), SCROLLBAR_HIDE_MS);
+  }, []);
 }
 
 /** The sidebar itself, for a known user. */
@@ -90,19 +116,24 @@ export function SidebarShell({
   user,
   contentCounts,
 }: {
-  user: { name?: string; email?: string; role: UserRole; avatar: string };
+  user: { name?: string; email?: string; role: UserRole; avatar: string; access?: UserInfo["access"] };
   contentCounts?: Partial<Record<string, number>> | null;
 }) {
   const { collapsed } = useCollapsedSidebar();
+  const revealScrollbar = useScrollReveal();
 
   const role = user.role;
   const avatar = user.avatar;
 
-  const navMain = filterNavByRole(NAV_MAIN, role);
-  const navAdministration = filterNavByRole(NAV_ADMINISTRATION, role);
-  const navSecondary = filterNavByRole(NAV_SECONDARY, role);
-  const navContent = filterNavByRole(NAV_CONTENT, role);
-  const navWebsite = filterNavByRole(NAV_WEBSITE, role);
+  // Driven by the Role's permissions (Roles & Permissions page). It used to
+  // filter on account type alone, so a Shop Manager granted Analytics,
+  // Inventory and Products still only saw Sales Overview.
+  const viewer = { role, access: user.access };
+  const navMain = filterNavForUser(NAV_MAIN, viewer);
+  const navAdministration = filterNavForUser(NAV_ADMINISTRATION, viewer);
+  const navSecondary = filterNavForUser(NAV_SECONDARY, viewer);
+  const navContent = filterNavForUser(NAV_CONTENT, viewer);
+  const navWebsite = filterNavForUser(NAV_WEBSITE, viewer);
 
 
   return (
@@ -110,7 +141,7 @@ export function SidebarShell({
       <SidebarHeader className="bg-white md:pt-4">
         {collapsed ? (
           <div className="flex flex-col items-center gap-2">
-            <Link href="/admin" aria-label="Windrise dashboard" className="flex h-8 items-center">
+            <Link href="/admin" aria-label="Colourrose dashboard" className="flex h-8 items-center">
               {/* The brand mark, drawn in black: the shipped mark files are
                   light for dark backgrounds, so the SVG is used as a mask. */}
               <span
@@ -131,30 +162,37 @@ export function SidebarShell({
             <CollapseToggle />
           </div>
         ) : (
-          // The toggle leads, the wordmark follows it — the panel control sits
-          // where the collapsed bar puts it, at the sidebar's edge.
-          <div className="flex items-center gap-1 px-1">
-            <CollapseToggle />
-            <Link href="/admin" className="p-1.5">
+          // Wordmark on the left, collapse toggle on the right. `px-2` matches
+          // the search box below (SidebarSearch), so the logo's left edge and
+          // the toggle's right edge line up with the box's edges.
+          <div className="flex h-12 items-center justify-between px-2">
+            <Link href="/admin" aria-label="Colourrose dashboard" className="flex items-center">
+              {/* Intrinsic size 330×96; drawn 40px tall with the width
+                  following, so it never stretches. */}
               <Image
-                className="block dark:hidden"
+                className="block h-10 w-auto dark:hidden"
                 src="/assets/Logo_Black_1.png"
-                width={104}
-                height={89}
-                alt="Black Logo"
+                width={330}
+                height={96}
+                alt="Colourrose"
+                priority
               />
             </Link>
+            <CollapseToggle />
           </div>
         )}
 
         {/* Sits under the logo and above Dashboards. Only surfaces routes
             this role can already reach. */}
-        <SidebarSearch role={role} />
+        <SidebarSearch role={role} access={user.access} />
       </SidebarHeader>
 
       {/* The icon bar still scrolls: the primitive hides overflow in icon mode,
           which would cut off the lower routes on a short screen. */}
-      <SidebarContent className="flex flex-col pt-2 bg-white group-data-[collapsible=icon]:overflow-auto">
+      <SidebarContent
+        onScroll={revealScrollbar}
+        className="scrollbar-on-scroll flex flex-col pt-2 bg-white group-data-[collapsible=icon]:overflow-auto"
+      >
 
         <NavMain items={navMain} title="Dashboards" />
 

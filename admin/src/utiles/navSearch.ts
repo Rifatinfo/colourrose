@@ -7,7 +7,8 @@ import {
   type NavItem,
 } from "@/components/sidebar/nav-config";
 import type { UserRole } from "@/types/role";
-import { filterNavByRole } from "./filterNav";
+import { filterNavForUser } from "@/lib/access";
+import type { UserInfo } from "@/types/user.interface";
 
 export type NavSearchEntry = {
   id: string;
@@ -23,14 +24,14 @@ export type NavSearchEntry = {
 /**
  * Flattens the navigation into a searchable list of destinations.
  *
- * Role security: this runs the same `filterNavByRole` the sidebar itself
+ * Role security: this runs the same `filterNavForUser` the sidebar itself
  * uses, so search can only ever surface what that role can already see.
  *
  * Collapsible parents are deliberately excluded — the sidebar renders them
  * as toggles, and their `path` values (e.g. /admin/products) have no
  * route behind them, so offering them as results would navigate to a 404.
  */
-export function buildNavSearchIndex(role: UserRole): NavSearchEntry[] {
+export function buildNavSearchIndex(role: UserRole, access?: UserInfo["access"]): NavSearchEntry[] {
   const sections: { items: NavItem[]; name: string }[] = [
     { items: NAV_MAIN, name: "Dashboards" },
     { items: NAV_CONTENT, name: "Content" },
@@ -49,7 +50,7 @@ export function buildNavSearchIndex(role: UserRole): NavSearchEntry[] {
   };
 
   for (const section of sections) {
-    for (const item of filterNavByRole(section.items, role)) {
+    for (const item of filterNavForUser(section.items, { role, access })) {
       if (item.children?.length) {
         for (const child of item.children) {
           push({

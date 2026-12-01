@@ -1,14 +1,7 @@
+import { redirect } from "next/navigation";
 
-
-const  ShopManagerDashboard = () => {
-  return (
-    <div>
-       <p>
-         ShopManagerDashboard
-       </p>
-    </div>
-  );
+// This was a placeholder ("ShopManagerDashboard"). Shop managers now use the
+// real dashboard, where AccessGuard shows the pages their Role allows.
+export default function ShopManagerDashboard() {
+  redirect("/admin");
 }
-
-
-export default ShopManagerDashboard;

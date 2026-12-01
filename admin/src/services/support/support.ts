@@ -270,6 +270,27 @@ export const takeOverBotChat = (id: string) =>
     (r) => r.data,
   );
 
+// --- Windee knowledge ------------------------------------------------------
+
+/** What the team has told Windee about the shop. Empty strings = not set. */
+export type WindeeKnowledge = {
+  about: string;
+  delivery: string;
+  returns: string;
+  payment: string;
+  hours: string;
+  extra: string;
+  faqs: { question: string; answer: string }[];
+};
+
+export const getWindeeKnowledge = () =>
+  request<WindeeKnowledge>("/windee-knowledge").then((r) => r.data);
+
+export const saveWindeeKnowledge = (knowledge: WindeeKnowledge) =>
+  request<WindeeKnowledge>("/windee-knowledge", { ...json(knowledge), method: "PUT" }).then(
+    (r) => r.data,
+  );
+
 export const markRead = (id: string) =>
   request<{ ok: boolean }>(`/conversations/${id}/read`, { method: "POST" });
 

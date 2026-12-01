@@ -1,10 +1,7 @@
+import { redirect } from "next/navigation";
 
-const MediaDashboardPage = () => {
-    return (
-        <div>
-            <p>MediaDashboard</p>
-        </div>
-    )
-};
-
-export default MediaDashboardPage;
+// This was a placeholder ("MediaDashboard"). Media managers now use the real
+// dashboard, where AccessGuard shows the pages their Role allows.
+export default function MediaDashboardPage() {
+  redirect("/admin");
+}
