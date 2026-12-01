@@ -88,11 +88,11 @@ export const getDefaultDashboardRoute = (role: UserRole): string => {
     if (role === "ADMIN") {
         return "/admin"
     }
-    if (role === "SHOP_MANAGER") {
-        return "/dashboard"
-    }
-    if (role === "MEDIA_MANAGER") {
-        return "/media-dashboard"
+    // Shop and media managers used to land on placeholder pages
+    // (/dashboard, /media-dashboard). They now enter the real dashboard, and
+    // AccessGuard forwards them to the first page their Role allows.
+    if (role === "SHOP_MANAGER" || role === "MEDIA_MANAGER") {
+        return "/admin"
     }
     if (role === "CUSTOMER") {
         // Customers land in the storefront account area. "/my-profile" stays

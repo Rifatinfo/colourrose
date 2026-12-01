@@ -8,9 +8,10 @@ import { UserInfo } from "@/types/user.interface";
 export const getUserInfo = async (): Promise<UserInfo | any> => {
     try {
 
+        // Not cached: it carries the user's permissions, and a 3-minute cache
+        // meant a role edited on Roles & Permissions took minutes to show.
         const response = await serverFetch.get("/api/v1/auth/me", {
-            next: { tags: ["user-info"], revalidate: 180 },
-
+            cache: "no-store",
         })
 
         const result = await response.json();

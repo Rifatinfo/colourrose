@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useSidebar } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { UserRole } from "@/types/role";
+import type { UserInfo } from "@/types/user.interface";
 import { NAV_ICON_SIZE, NAV_ICON_STROKE, navIconProps } from "./NavIcon";
 import { buildNavSearchIndex, searchNav } from "@/utiles/navSearch";
 
@@ -24,7 +25,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
-export function SidebarSearch({ role }: { role: UserRole }) {
+export function SidebarSearch({ role, access }: { role: UserRole; access?: UserInfo["access"] }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -54,7 +55,7 @@ export function SidebarSearch({ role }: { role: UserRole }) {
   };
 
   // Built once per role — the list is local and small, so no debouncing.
-  const index = useMemo(() => buildNavSearchIndex(role), [role]);
+  const index = useMemo(() => buildNavSearchIndex(role, access), [role, access]);
   const results = useMemo(() => searchNav(index, query), [index, query]);
 
   const showDropdown = open && query.trim().length > 0;

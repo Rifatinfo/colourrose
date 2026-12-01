@@ -1,3 +1,5 @@
+import { AccessGuard } from "@/components/shared/AccessGuard";
+
 export default function DashboardAdminLayout({
   children,
 }: Readonly<{
@@ -5,7 +7,8 @@ export default function DashboardAdminLayout({
 }>) {
   return (
     <div className="mx-auto container">
-        {children}
+      {/* Only pages the signed-in user's Role allows. */}
+      <AccessGuard>{children}</AccessGuard>
     </div>
   );
 }
